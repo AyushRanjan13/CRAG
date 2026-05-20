@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corrective RAG (C-RAG) Mind Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .mindmap {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .central-node {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 50%;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            min-width: 250px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            margin: 20px auto;
+        }
+        
+        .central-subtitle {
+            font-size: 0.6em;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+        
+        .branches {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .branch {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 6px solid;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .branch:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .branch-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .branch-icon {
+            font-size: 1.5em;
+        }
+        
+        .branch-content {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        
+        .sub-item {
+            margin: 10px 0;
+            padding-left: 20px;
+            border-left: 3px solid #e2e8f0;
+            padding: 8px 0 8px 15px;
+        }
+        
+        .sub-item strong {
+            color: #2d3748;
+            display: block;
+            margin-bottom: 3px;
+        }
+        
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .problem { border-left-color: #ef4444; }
+        .problem .branch-title { color: #ef4444; }
+        
+        .solution { border-left-color: #10b981; }
+        .solution .branch-title { color: #10b981; }
+        
+        .workflow { border-left-color: #3b82f6; }
+        .workflow .branch-title { color: #3b82f6; }
+        
+        .components { border-left-color: #f59e0b; }
+        .components .branch-title { color: #f59e0b; }
+        
+        .evaluation { border-left-color: #8b5cf6; }
+        .evaluation .branch-title { color: #8b5cf6; }
+        
+        .implementation { border-left-color: #ec4899; }
+        .implementation .branch-title { color: #ec4899; }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        .comparison-table th {
+            background: #f7fafc;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .comparison-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .flow-arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #cbd5e0;
+            margin: 10px 0;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+        
+        @media (max-width: 768px) {
+            .branches {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Corrective RAG (C-RAG) Mind Map</h1>
+        <p class="subtitle">Complete Visual Guide to Understanding C-RAG Architecture</p>
+        
+        <div class="mindmap">
+            <div class="central-node">
+                <div>CORRECTIVE RAG<br>(C-RAG)</div>
+                <div class="central-subtitle">Enhanced RAG with Retrieval Evaluation</div>
+            </div>
+        </div>
+        
+        <div class="branches">
+            <!-- Traditional RAG Problem -->
+            <div class="branch problem">
+                <div class="branch-title">
+                    <span class="branch-icon">⚠️</span>
+                    Traditional RAG Problem
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>Blind Trust Issue:</strong>
+                        LLM blindly trusts retrieved documents without verification
+                    </div>
+                    <div class="sub-item">
+                        <strong>Hallucination Risk:</strong>
+                        When irrelevant docs retrieved → wrong/misleading answers
+                    </div>
+                    <div class="sub-item">
+                        <strong>Example Failure:</strong>
+                        Query: "What is a transformer?" → No relevant docs → LLM generates from parametric knowledge → potential hallucination
+                    </div>
+                    <div class="sub-item">
+                        <strong>Business Impact:</strong>
+                        Incorrect answers can have serious consequences in real-world applications
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Traditional RAG Workflow -->
+            <div class="branch workflow">
+                <div class="branch-title">
+                    <span class="branch-icon">🔄</span>
+                    Traditional RAG Workflow
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>1. Query Input:</strong>
+                        User provides question (e.g., "What is Machine Learning?")
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="sub-item">
+                        <strong>2. Vector Embedding:</strong>
+                        Query → Embedding Model → Numerical vector
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="sub-item">
+                        <strong>3. Semantic Search:</strong>
+                        Query vector searches Vector Database for similar docs
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="sub-item">
+                        <strong>4. Retrieval:</strong>
+                        Vector DB returns closest matching document vectors
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="sub-item">
+                        <strong>5. Argumentation:</strong>
+                        Retrieved docs + original query → sent to LLM
+                    </div>
+                    <div class="flow-arrow">↓</div>
+                    <div class="sub-item">
+                        <strong>6. Generation:</strong>
+                        LLM generates final answer based on retrieved context
+                    </div>
+                </div>
+            </div>
+            
+            <!-- C-RAG Solution -->
+            <div class="branch solution">
+                <div class="branch-title">
+                    <span class="branch-icon">✅</span>
+                    C-RAG Solution
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>Key Innovation:</strong>
+                        Introduces <span class="highlight">Retrieval Evaluator</span> model
+                    </div>
+                    <div class="sub-item">
+                        <strong>Evaluation Process:</strong>
+                        Judges relevance & usefulness of retrieved docs against query
+                    </div>
+                    <div class="sub-item">
+                        <strong>Three Decision Paths:</strong>
+                        <ul style="margin-top: 8px; padding-left: 20px;">
+                            <li><strong>Relevant:</strong> Use retrieved docs normally</li>
+                            <li><strong>Not Relevant:</strong> Perform external web search</li>
+                            <li><strong>Partially Relevant:</strong> Combine docs + web search</li>
+                        </ul>
+                    </div>
+                    <div class="sub-item">
+                        <strong>Outcome:</strong>
+                        Avoids hallucination by verifying before trusting
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Knowledge Refinement -->
+            <div class="branch components">
+                <div class="branch-title">
+                    <span class="branch-icon">🔍</span>
+                    Knowledge Refinement
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>Problem:</strong>
+                        Retrieved chunks contain mixed relevant + irrelevant content
+                    </div>
+                    <div class="sub-item">
+                        <strong>Step 1 - Decomposition:</strong>
+                        Split documents into sentence-level strips
+                    </div>
+                    <div class="sub-item">
+                        <strong>Step 2 - Filtration:</strong>
+                        LLM scores each strip's relevance to query (0-1)
+                    </div>
+                    <div class="sub-item">
+                        <strong>Step 3 - Recomposition:</strong>
+                        Merge only relevant strips into refined documents
+                    </div>
+                    <div class="sub-item">
+                        <strong>Benefit:</strong>
+                        Improves answer quality by removing noise
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Retrieval Evaluation -->
+            <div class="branch evaluation">
+                <div class="branch-title">
+                    <span class="branch-icon">📊</span>
+                    Retrieval Evaluation
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>Scoring System:</strong>
+                        LLM assigns relevance score (0-1) per document
+                    </div>
+                    <div class="sub-item">
+                        <strong>Thresholds:</strong>
+                        Lower = 0.3 | Upper = 0.7
+                    </div>
+                    <div class="sub-item">
+                        <strong>Verdict Logic:</strong>
+                        <table class="comparison-table">
+                            <tr>
+                                <th>Condition</th>
+                                <th>Verdict</th>
+                                <th>Action</th>
+                            </tr>
+                            <tr>
+                                <td>Any doc score > 0.7</td>
+                                <td>✅ Correct</td>
+                                <td>Use docs (score >0.3)</td>
+                            </tr>
+                            <tr>
+                                <td>All docs < 0.3</td>
+                                <td>❌ Incorrect</td>
+                                <td>Web search</td>
+                            </tr>
+                            <tr>
+                                <td>Scores between 0.3-0.7</td>
+                                <td>🤔 Ambiguous</td>
+                                <td>Combine docs + web</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- External Web Search -->
+            <div class="branch components">
+                <div class="branch-title">
+                    <span class="branch-icon">🌐</span>
+                    External Web Search
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>When Triggered:</strong>
+                        Retrieval verdict = Incorrect or Ambiguous
+                    </div>
+                    <div class="sub-item">
+                        <strong>API Used:</strong>
+                        Tavily API for web search integration
+                    </div>
+                    <div class="sub-item">
+                        <strong>Process:</strong>
+                        Web search → Convert to documents → Store as web_docs
+                    </div>
+                    <div class="sub-item">
+                        <strong>Refinement:</strong>
+                        Web docs undergo same refinement process
+                    </div>
+                    <div class="sub-item">
+                        <strong>Benefit:</strong>
+                        Ensures answer availability even when internal knowledge fails
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Query Rewriting -->
+            <div class="branch implementation">
+                <div class="branch-title">
+                    <span class="branch-icon">✏️</span>
+                    Query Rewriting
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>Purpose:</strong>
+                        Optimize vague queries for better search results
+                    </div>
+                    <div class="sub-item">
+                        <strong>Process:</strong>
+                        LLM converts user query → search-engine-friendly query
+                    </div>
+                    <div class="sub-item">
+                        <strong>Example:</strong>
+                        "Who was screenwriter for Death of a Batman?" → "Death of a Batman screenwriter Wikipedia"
+                    </div>
+                    <div class="sub-item">
+                        <strong>Timing:</strong>
+                        Applied before web search step
+                    </div>
+                    <div class="sub-item">
+                        <strong>Impact:</strong>
+                        More precise and relevant search results
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Implementation with LangGraph -->
+            <div class="branch implementation">
+                <div class="branch-title">
+                    <span class="branch-icon">⚙️</span>
+                    LangGraph Implementation
+                </div>
+                <div class="branch-content">
+                    <div class="sub-item">
+                        <strong>Framework:</strong>
+                        LangGraph for graph-based workflow orchestration
+                    </div>
+                    <div class="sub-item">
+                        <strong>Node Architecture:</strong>
+                        Retrieval → Evaluation → Routing → Refinement → Generation
+                    </div>
+                    <div class="sub-item">
+                        <strong>State Management:</strong>
+                        Graph state tracks documents, scores, verdicts, web results
+                    </div>
+                    <div class="sub-item">
+                        <strong>Routing Logic:</strong>
+                        Conditional edges based on evaluation verdict
+                    </div>
+                    <div class="sub-item">
+                        <strong>Modularity:</strong>
+                        Each component as separate node for easy extension
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Final Architecture -->
+            <div class="branch workflow" style="grid-column: 1 / -1;">
+                <div class="branch-title">
+                    <span class="branch-icon">🏗️</span>
+                    Complete C-RAG Architecture Summary
+                </div>
+                <div class="branch-content">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Case</th>
+                                <th>Retrieval Quality</th>
+                                <th>Document Source</th>
+                                <th>Process Flow</th>
+                                <th>Knowledge Source</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>✅ Correct</strong></td>
+                                <td>At least one doc score > 0.7</td>
+                                <td>Only good docs (score > 0.3)</td>
+                                <td>Retrieval → Refinement → Generation</td>
+                                <td>Internal Knowledge</td>
+                            </tr>
+                            <tr>
+                                <td><strong>❌ Incorrect</strong></td>
+                                <td>All doc scores < 0.3</td>
+                                <td>Web docs only</td>
+                                <td>Query Rewrite → Web Search → Refinement → Generation</td>
+                                <td>External Knowledge</td>
+                            </tr>
+                            <tr>
+                                <td><strong>🤔 Ambiguous</strong></td>
+                                <td>Doc scores between 0.3-0.7</td>
+                                <td>Good docs + web docs</td>
+                                <td>Combine → Refinement → Generation</td>
+                                <td>Internal + External</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 20px; padding: 15px; background: #f0f9ff; border-left: 4px solid #3b82f6; border-radius: 5px;">
+                        <strong>Key Improvement:</strong> C-RAG systematically handles all retrieval quality scenarios to prevent hallucination and ensure accurate, reliable answers
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Key Terminology -->
+            <div class="branch components" style="grid-column: 1 / -1;">
+                <div class="branch-title">
+                    <span class="branch-icon">📚</span>
+                    Key Terminology
+                </div>
+                <div class="branch-content">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                        <div class="sub-item">
+                            <strong>RAG:</strong> Retrieval-Augmented Generation - combines doc retrieval + LLM generation
+                        </div>
+                        <div class="sub-item">
+                            <strong>C-RAG:</strong> Corrective RAG - RAG variant with evaluation & correction
+                        </div>
+                        <div class="sub-item">
+                            <strong>Embedding Model:</strong> Converts text to numerical vectors for similarity search
+                        </div>
+                        <div class="sub-item">
+                            <strong>Vector Database:</strong> Stores document vectors for semantic search
+                        </div>
+                        <div class="sub-item">
+                            <strong>Retrieval Evaluator:</strong> Assesses document relevance via scoring
+                        </div>
+                        <div class="sub-item">
+                            <strong>Tavily API:</strong> Web search API for external knowledge retrieval
+                        </div>
+                        <div class="sub-item">
+                            <strong>LangGraph:</strong> Framework for building graph-based AI workflows
+                        </div>
+                        <div class="sub-item">
+                            <strong>Hallucination:</strong> LLM generating incorrect info from parametric knowledge
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444;"></div>
+                <span>Problem/Challenge</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #10b981;"></div>
+                <span>Solution</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6;"></div>
+                <span>Workflow</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b;"></div>
+                <span>Component</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #8b5cf6;"></div>
+                <span>Evaluation</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ec4899;"></div>
+                <span>Implementation</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
